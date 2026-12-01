@@ -1,0 +1,49 @@
+
+name: Build Tasmota PZEM 16.0.0
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install PlatformIO
+        run: |
+          python -m pip install --upgrade pip
+          pip install platformio
+
+      - name: Configure ESP8266 4MB
+        run: |
+          cat > platformio_override.ini <<'EOF'
+          [platformio]
+          default_envs = tasmota-sensors
+
+          [env:tasmota-sensors]
+          board = esp8266_4M2M
+          EOF
+
+      - name: Build Tasmota
+        run: pio run -e tasmota-sensors
+
+      - name: Check firmware output
+        run: |
+          echo "=== Firmware files ==="
+          find build_output -maxdepth 1 -type f -printf '%f %s bytes\n'
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tasmota-PZEM-16.0.0-ESP8266-4MB
+          path: build_output/
+          if-no-files-found: error
+          retention-days: 7
