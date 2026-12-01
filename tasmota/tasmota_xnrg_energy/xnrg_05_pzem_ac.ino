@@ -31,6 +31,9 @@
 \*********************************************************************************************/
 
 #define XNRG_05                    5
+// PZEM-004T V3 energy calibration
+// Correction factor for approximately 1.3% under-reading
+#define PZEM_AC_ENERGY_CALIBRATION 1.013171f
 
 const uint8_t PZEM_AC_DEVICE_ADDRESS = 0x01;  // PZEM default address
 const uint32_t PZEM_AC_STABILIZE = 10;        // Number of seconds to stabilize 1 pzem
